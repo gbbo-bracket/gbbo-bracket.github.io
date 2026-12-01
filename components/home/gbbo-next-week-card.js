@@ -24,6 +24,11 @@ const WATCH_LINKS = {
   }
 };
 
+// Flip to true once the season is over: everyone's picks are no longer spoilers,
+// so they show without the viewer having to vote first. Set back to false
+// when the next season starts.
+const SEASON_OVER = true;
+
 export class GBBONextWeekCard extends LitElement {
   static properties = {
     nextWeek: { type: Object },
@@ -667,13 +672,13 @@ export class GBBONextWeekCard extends LitElement {
   renderFinalsStandings(displayWeek) {
     if (!this.weekStandings || this.standingsWeekId !== displayWeek.id) return '';
     return html`
-      <gbbo-banner
+      <!-- <gbbo-banner
         variant="confirmed"
         message="🏆 Who will win?"
         ctaText="See how the standings may change for each finalist"
         ctaHref="/finals"
         ctaSameTab
-      ></gbbo-banner>
+      ></gbbo-banner> -->
       <gbbo-weekly-standings .standings="${this.weekStandings}" showRankChange></gbbo-weekly-standings>
     `;
   }
@@ -695,19 +700,19 @@ export class GBBONextWeekCard extends LitElement {
     if (!this.weekStandings || this.standingsWeekId !== displayWeek.id) return '';
 
     return this.viewerHasVoted ? html`
-      <gbbo-banner
+      <!-- <gbbo-banner
         variant="confirmed"
         message="✓ You've already voted."
         ctaText="View your picks"
         ctaHref="${VOTE_FORM_URL}"
-      ></gbbo-banner>
+      ></gbbo-banner> -->
     ` : html`
-      <gbbo-banner
+      <!-- <gbbo-banner
         variant="reminder"
         message="Don't miss out on potential points!"
         ctaText="Vote now"
         ctaHref="${VOTE_FORM_URL}"
-      ></gbbo-banner>
+      ></gbbo-banner> -->
     `;
   }
 
@@ -718,8 +723,8 @@ export class GBBONextWeekCard extends LitElement {
     if (!this.weekStandings.some(participant => participant.picks || participant.points > 0)) return '';
 
     // Picks are a spoiler for anyone who hasn't voted yet, so everyone
-    // else's stay hidden until the viewer has made their own
-    const viewerHasVoted = this.viewerHasVoted;
+    // else's stay hidden until the viewer has made their own (unless the season is over)
+    const viewerHasVoted = SEASON_OVER || this.viewerHasVoted;
     const standings = viewerHasVoted ? this.weekStandings : this.weekStandings.map(participant => ({
       ...participant,
       picks: participant.id === this.profile?.id ? participant.picks : null
@@ -733,12 +738,12 @@ export class GBBONextWeekCard extends LitElement {
             ?showRankChange="${this.hasRankHistory(displayWeek)}"
           ></gbbo-weekly-standings>
         ` : html`
-          <gbbo-banner
+          <!-- <gbbo-banner
             variant="confirmed"
             message="You must vote to see everyone's picks this week."
             ctaText="Vote now"
             ctaHref="${VOTE_FORM_URL}"
-          ></gbbo-banner>
+          ></gbbo-banner> -->
         `}
     `;
   }
