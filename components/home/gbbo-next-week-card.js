@@ -24,6 +24,11 @@ const WATCH_LINKS = {
   }
 };
 
+// Flip to true once the season is over: the vote/finals banners are hidden, and
+// everyone's picks are no longer spoilers, so they show without the viewer having
+// to vote first. Set back to false when the next season starts.
+const SEASON_OVER = true;
+
 export class GBBONextWeekCard extends LitElement {
   static properties = {
     nextWeek: { type: Object },
@@ -631,7 +636,10 @@ export class GBBONextWeekCard extends LitElement {
 
         <h2>${title ? title : 'Next Week: Coming Soon'}</h2>
 
-        ${this.isFinals(displayWeek) ? this.renderFinalsStandings(displayWeek) : html`
+        ${this.isFinals(displayWeek) ? html`
+          ${description ? html`<p class="week-description">${description}</p>` : ''}
+          ${this.renderFinalsStandings(displayWeek)}
+        ` : html`
         ${this.renderVoteStatusBanner(displayWeek)}
 
         ${description ? html`
@@ -667,14 +675,16 @@ export class GBBONextWeekCard extends LitElement {
   renderFinalsStandings(displayWeek) {
     if (!this.weekStandings || this.standingsWeekId !== displayWeek.id) return '';
     return html`
-      <gbbo-banner
-        variant="confirmed"
-        message="🏆 Who will win?"
-        ctaText="See how the standings may change for each finalist"
-        ctaHref="/finals"
-        ctaSameTab
-      ></gbbo-banner>
-      <gbbo-weekly-standings .standings="${this.weekStandings}" showRankChange></gbbo-weekly-standings>
+      ${SEASON_OVER ? '' : html`
+        <gbbo-banner
+          variant="confirmed"
+          message="🏆 Who will win?"
+          ctaText="See how the standings may change for each finalist"
+          ctaHref="/finals"
+          ctaSameTab
+        ></gbbo-banner>
+      `}
+      <gbbo-weekly-standings .standings="${this.weekStandings}" showRankChange final></gbbo-weekly-standings>
     `;
   }
 
@@ -693,6 +703,8 @@ export class GBBONextWeekCard extends LitElement {
   // up the viewer's own nomination separately
   renderVoteStatusBanner(displayWeek) {
     if (!this.weekStandings || this.standingsWeekId !== displayWeek.id) return '';
+
+    if (SEASON_OVER) return '';
 
     return this.viewerHasVoted ? html`
       <gbbo-banner
@@ -718,8 +730,8 @@ export class GBBONextWeekCard extends LitElement {
     if (!this.weekStandings.some(participant => participant.picks || participant.points > 0)) return '';
 
     // Picks are a spoiler for anyone who hasn't voted yet, so everyone
-    // else's stay hidden until the viewer has made their own
-    const viewerHasVoted = this.viewerHasVoted;
+    // else's stay hidden until the viewer has made their own (unless the season is over)
+    const viewerHasVoted = SEASON_OVER || this.viewerHasVoted;
     const standings = viewerHasVoted ? this.weekStandings : this.weekStandings.map(participant => ({
       ...participant,
       picks: participant.id === this.profile?.id ? participant.picks : null

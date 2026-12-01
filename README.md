@@ -9,9 +9,9 @@ A Great British Bake Off bracket - Built with **LitElement**.
   a profile picker so a visitor can pick who they are from the list of participants. Both are
   remembered in the browser instead of a full login - once a profile is picked, the button shows
   that person's name and emoji, and the Vote page shows and saves that person's picks automatically
-- **Standings**: A leaderboard page, linked from the nav, ranking everyone by total points for the
-  current season. Alongside it is a toggle for the final standings from each past season, newest
-  first (2026 | 2025 | 2024) - only
+- **Standings**: A leaderboard page, linked from the nav, showing the final results of each
+  season, newest first (2026 | 2025 | 2024). The live current-season toggle is switched off now that
+  2026 is locked in and comes back when the next season starts. Only
   those final results get the gold/silver/bronze medals and rank colors (the per-week and Finals
   toggles are on hold while that part of the UI gets reconsidered)
 - **Contestants**: Tapping a baker opens their profile, and arrows in the pop-up - or the left and
@@ -40,16 +40,18 @@ A Great British Bake Off bracket - Built with **LitElement**.
   checkmark once they've saved their picks. Once anyone has voted for that week, a standings card
   shows underneath, ordered by each person's running total. Each row shows their picks, the points
   they scored that week (like "+3") and their total so far. A week that hasn't been scored yet shows
-  last week's totals. Everyone else's picks stay hidden until the visitor has cast their own, so no
-  one gets spoiled before voting. Once a week has been scored (from Week 3 on), a small ▲/▼ chip next
+  last week's totals. During a season, everyone else's picks stay hidden until the visitor has cast their own, so no
+  one gets spoiled before voting - that, and the banners on this card, are switched off while the
+  season is over (one `SEASON_OVER` switch in the card's code). Once a week has been scored (from Week 3 on), a small ▲/▼ chip next
   to each name shows how many places they moved that week; no chip means their rank stayed the same. Arrow buttons labelled with the week
   (like "← Week 1") on the top right of the card let visitors look back at earlier weeks, and step
   forward again up to the current one
-  - When the episode is the Finals, the card shows everyone's Finals picks in the same table instead
+  - When the episode is the Finals, the card shows that week's description, then everyone's Finals picks in the same table instead
     of the trailer: 🏆 for their All-around Winner and 🍰 for the two other finalists, with
     eliminated bakers crossed out. Everyone's picks show right away since voting is closed, and
-    "This Week" fills in once the finale is scored, with a banner above it linking to the Finals
-    page's "what if" picker
+    "This Week" fills in once the finale is scored. The top three get 🥇🥈🥉 next to their names
+    as the final result. The banner linking to the Finals page's "what if" picker is switched off
+    while the season is over
 - **Shared Page Metadata**: One `<gbbo-metadata>` tag in each page's `<head>` sets the browser tab
   title, the search description, and the picture and blurb that show up when someone shares a link
   in a group chat. Pages that say nothing fall back to shared defaults, so every link looks the same.

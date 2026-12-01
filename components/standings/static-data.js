@@ -22,5 +22,16 @@ export const pastYears = {
     { name: 'Josh', points: 11 },
     { name: 'Maggie', points: 8 },
     { name: 'Isabel', points: 6 }
+  ],
+  2026: [
+    { name: 'Kat', points: 44 },
+    { name: 'Ryan', points: 36 },
+    { name: 'Chirag', points: 34 },
+    { name: 'Erin', points: 32 },
+    { name: 'Tarin', points: 28 },
+    { name: 'Maggie', points: 24 },
+    { name: 'Micky', points: 19 },
+    { name: 'Owen', points: 12 },
+    { name: 'Kyndall', points: 9 }
   ]
 };

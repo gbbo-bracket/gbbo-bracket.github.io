@@ -7,7 +7,7 @@ import { fetchWeekRecords } from '../../js/utils/baker-results.js';
 import { REGION_CHANGE_EVENT, getRegion, getAirDate, parseAirDate } from '../../js/utils/region.js';
 import { FINALS_WEEK_ID, fetchWeekStandings } from '../../js/utils/nominations.js';
 
-// The current season. Update it (and the archive in static-data.js) once it ends.
+// The season shown by the (currently hidden) live toggle. 2026 has ended and is locked into the archive in static-data.js.
 const CURRENT_YEAR = '2026';
 
 // The toggles that never change: the live current-season total, the Finals
@@ -46,7 +46,7 @@ export class GBBOStandingsPicker extends LitElement {
 
   constructor() {
     super();
-    this.selected = STATIC_OPTIONS.current.id;
+    this.selected = STATIC_OPTIONS.archive[0].id;
     this.description = '';
     this.weekOptions = [];
     this.weekStandingsCache = {};
@@ -159,7 +159,7 @@ export class GBBOStandingsPicker extends LitElement {
 
       // The previously selected week may no longer be on offer after a region switch
       if (!this.options.some(option => option.id === this.selected)) {
-        this.selected = STATIC_OPTIONS.current.id;
+        this.selected = STATIC_OPTIONS.archive[0].id;
       }
     } catch (error) {
       console.error('Failed to load standings week options:', error);
@@ -171,7 +171,8 @@ export class GBBOStandingsPicker extends LitElement {
   // in place so it's ready to bring back.
   get options() {
     return [
-      STATIC_OPTIONS.current,
+      // The live current-season toggle is retired now that 2026 is locked into
+      // the archive. Re-add STATIC_OPTIONS.current here when a new season starts.
       ...STATIC_OPTIONS.archive
     ];
   }
@@ -200,7 +201,7 @@ export class GBBOStandingsPicker extends LitElement {
   }
 
   render() {
-    const option = this.options.find(item => item.id === this.selected) || STATIC_OPTIONS.current;
+    const option = this.options.find(item => item.id === this.selected) || STATIC_OPTIONS.archive[0];
     const standings = this.resolveStandings(option);
 
     return html`

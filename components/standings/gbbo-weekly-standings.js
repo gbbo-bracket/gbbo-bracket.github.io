@@ -11,6 +11,9 @@ const PICK_FIELDS = [
   { key: 'eliminated', icon: '❌', label: 'Eliminated' }
 ];
 
+// Shown next to the top three once the standings are final
+const MEDALS = ['🥇', '🥈', '🥉'];
+
 // The Finals picks: the All-around Winner and the two other finalists
 const FINALS_PICK_FIELDS = [
   { key: 'winner', icon: '🏆', label: 'All-around Winner' },
@@ -29,12 +32,18 @@ export class GBBOWeeklyStandings extends GBBOStandingsTable {
     ...GBBOStandingsTable.properties,
     modalContestant: { type: Object },
     modalOpen: { type: Boolean },
-    showRankChange: { type: Boolean }
+    showRankChange: { type: Boolean },
+    // Final results (the Finals week): adds 🥇🥈🥉 next to the top three
+    final: { type: Boolean }
   };
 
   static styles = [
     GBBOStandingsTable.styles,
     css`
+      .medal {
+        margin-right: 0.4rem;
+      }
+
       /* .picks-wrap stays inside a plain table-cell (no display override on
          the <td>) so it matches the row height and vertical-centering every
          other <td> gets - giving the cell display:flex directly used to pull
@@ -126,6 +135,7 @@ export class GBBOWeeklyStandings extends GBBOStandingsTable {
     this.modalContestant = null;
     this.modalOpen = false;
     this.showRankChange = false;
+    this.final = false;
   }
 
   willUpdate() {
@@ -190,7 +200,7 @@ export class GBBOWeeklyStandings extends GBBOStandingsTable {
     // Some weeks have no overall total saved (see sync-static-data.js), so
     // those rows show a dash there
     return [
-      { label: 'Participant', className: 'participant-name', render: participant => html`${participant.name}${changes.get(participant.name)
+      { label: 'Participant', className: 'participant-name', render: (participant, index) => html`${this.final && MEDALS[index] ? html`<span class="medal">${MEDALS[index]}</span>` : ''}${participant.name}${changes.get(participant.name)
           ? html`<gbbo-rank-change .change="${changes.get(participant.name)}"></gbbo-rank-change>` : ''}` },
       ...(hasPicks ? [{
         label: 'Picks',
