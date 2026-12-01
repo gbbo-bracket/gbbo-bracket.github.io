@@ -636,7 +636,10 @@ export class GBBONextWeekCard extends LitElement {
 
         <h2>${title ? title : 'Next Week: Coming Soon'}</h2>
 
-        ${this.isFinals(displayWeek) ? this.renderFinalsStandings(displayWeek) : html`
+        ${this.isFinals(displayWeek) ? html`
+          ${description ? html`<p class="week-description">${description}</p>` : ''}
+          ${this.renderFinalsStandings(displayWeek)}
+        ` : html`
         ${this.renderVoteStatusBanner(displayWeek)}
 
         ${description ? html`
@@ -679,7 +682,7 @@ export class GBBONextWeekCard extends LitElement {
         ctaHref="/finals"
         ctaSameTab
       ></gbbo-banner> -->
-      <gbbo-weekly-standings .standings="${this.weekStandings}" showRankChange></gbbo-weekly-standings>
+      <gbbo-weekly-standings .standings="${this.weekStandings}" showRankChange final></gbbo-weekly-standings>
     `;
   }
 
