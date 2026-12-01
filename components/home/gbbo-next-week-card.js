@@ -24,9 +24,9 @@ const WATCH_LINKS = {
   }
 };
 
-// Flip to true once the season is over: everyone's picks are no longer spoilers,
-// so they show without the viewer having to vote first. Set back to false
-// when the next season starts.
+// Flip to true once the season is over: the vote/finals banners are hidden, and
+// everyone's picks are no longer spoilers, so they show without the viewer having
+// to vote first. Set back to false when the next season starts.
 const SEASON_OVER = true;
 
 export class GBBONextWeekCard extends LitElement {
@@ -675,13 +675,15 @@ export class GBBONextWeekCard extends LitElement {
   renderFinalsStandings(displayWeek) {
     if (!this.weekStandings || this.standingsWeekId !== displayWeek.id) return '';
     return html`
-      <!-- <gbbo-banner
-        variant="confirmed"
-        message="🏆 Who will win?"
-        ctaText="See how the standings may change for each finalist"
-        ctaHref="/finals"
-        ctaSameTab
-      ></gbbo-banner> -->
+      ${SEASON_OVER ? '' : html`
+        <gbbo-banner
+          variant="confirmed"
+          message="🏆 Who will win?"
+          ctaText="See how the standings may change for each finalist"
+          ctaHref="/finals"
+          ctaSameTab
+        ></gbbo-banner>
+      `}
       <gbbo-weekly-standings .standings="${this.weekStandings}" showRankChange final></gbbo-weekly-standings>
     `;
   }
@@ -702,20 +704,22 @@ export class GBBONextWeekCard extends LitElement {
   renderVoteStatusBanner(displayWeek) {
     if (!this.weekStandings || this.standingsWeekId !== displayWeek.id) return '';
 
+    if (SEASON_OVER) return '';
+
     return this.viewerHasVoted ? html`
-      <!-- <gbbo-banner
+      <gbbo-banner
         variant="confirmed"
         message="✓ You've already voted."
         ctaText="View your picks"
         ctaHref="${VOTE_FORM_URL}"
-      ></gbbo-banner> -->
+      ></gbbo-banner>
     ` : html`
-      <!-- <gbbo-banner
+      <gbbo-banner
         variant="reminder"
         message="Don't miss out on potential points!"
         ctaText="Vote now"
         ctaHref="${VOTE_FORM_URL}"
-      ></gbbo-banner> -->
+      ></gbbo-banner>
     `;
   }
 
@@ -741,12 +745,12 @@ export class GBBONextWeekCard extends LitElement {
             ?showRankChange="${this.hasRankHistory(displayWeek)}"
           ></gbbo-weekly-standings>
         ` : html`
-          <!-- <gbbo-banner
+          <gbbo-banner
             variant="confirmed"
             message="You must vote to see everyone's picks this week."
             ctaText="Vote now"
             ctaHref="${VOTE_FORM_URL}"
-          ></gbbo-banner> -->
+          ></gbbo-banner>
         `}
     `;
   }
